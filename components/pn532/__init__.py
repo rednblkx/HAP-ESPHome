@@ -19,11 +19,12 @@ CONF_PN532_ID = "pn532_id"
 pn532_ns = cg.esphome_ns.namespace("pn532")
 PN532 = pn532_ns.class_("PN532", cg.PollingComponent)
 
+NFC_TAG_ARG = getattr(nfc, "NfcTagConstRef", nfc.NfcTag)
+
+
 PN532IsWritingCondition = pn532_ns.class_(
     "PN532IsWritingCondition", automation.Condition
 )
-
-NFC_TAG_ARG = getattr(nfc, "NfcTagConstRef", nfc.NfcTag)
 
 PN532_SCHEMA = cv.Schema(
     {
@@ -65,7 +66,7 @@ async def setup_pn532(var, config):
         trigger = cg.new_Pvariable(conf[CONF_TRIGGER_ID])
         cg.add(var.register_ontag_trigger(trigger))
         await automation.build_automation(
-            trigger, [(cg.std_string, "x"), (NFC_TAG_ARG, "tag")], conf
+            trigger, [(cg.std_string, "x"),  (NFC_TAG_ARG, "tag")], conf
         )
 
     for conf in config.get(CONF_ON_TAG_REMOVED, []):
