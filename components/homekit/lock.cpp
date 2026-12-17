@@ -4,8 +4,13 @@
 #if __has_include(<esphome/core/alloc_helpers.h>)
 #include <esphome/core/alloc_helpers.h>  // format_hex_pretty()
 #endif
+#include <mbedtls/build_info.h>
+#if MBEDTLS_VERSION_MAJOR >= 4  // ESP-IDF 6: the legacy SHA API is gone
+#include <psa/crypto.h>
+#else
 #include <mbedtls/sha1.h>
 #include <mbedtls/sha256.h>
+#endif
 
 namespace esphome {
 namespace homekit {
@@ -29,11 +34,17 @@ inline std::vector<uint8_t> getHashIdentifier(const uint8_t *key, size_t len,
   }
   hashable.insert(hashable.end(), key, key + len);
   uint8_t hash[32];
+#if MBEDTLS_VERSION_MAJOR >= 4
+  size_t hash_len;
+  psa_hash_compute(sha256 ? PSA_ALG_SHA_256 : PSA_ALG_SHA_1, hashable.data(),
+                   hashable.size(), hash, sizeof(hash), &hash_len);
+#else
   if (sha256) {
     mbedtls_sha256(hashable.data(), hashable.size(), hash, 0);
   } else {
     mbedtls_sha1(hashable.data(), hashable.size(), hash);
   }
+#endif
   return std::vector<uint8_t>{hash, hash + (sha256 ? 8 : 6)};
 }
 }  // namespace hk_compat

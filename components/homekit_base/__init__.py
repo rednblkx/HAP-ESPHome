@@ -2,6 +2,7 @@ import esphome.codegen as cg
 import esphome.config_validation as cv
 from esphome.const import CONF_PORT, PLATFORM_ESP32, CONF_ID
 from esphome.core import CORE
+from esphome.components import esp32
 from esphome.components.esp32 import add_idf_component, add_idf_sdkconfig_option
 from pathlib import Path
 import re
@@ -50,6 +51,10 @@ cv.only_on_esp32)
 async def to_code(config):
     if getattr(CORE, "using_toolchain_esp_idf", False):
         cg.add_platformio_option("lib_ignore", ["libsodium"])
+    if hasattr(esp32, "include_builtin_idf_component"):
+        # esp_hap_extras pulls ESPHome-excluded esp_https_ota (and esp-tls) back in; say so,
+        # or ESPHome's ESP-IDF 6 mbedTLS trim drops RSA while TLS stays on
+        esp32.include_builtin_idf_component("esp_https_ota")
     # Every */libsodium dependency resolves to this local "libsodium", so ESPHome 2026.10's
     # esphome/libsodium (api/ota encryption) and espressif/libsodium no longer collide
     add_idf_component(name="libsodium", path=str(Path(__file__).parent / "libsodium"))
