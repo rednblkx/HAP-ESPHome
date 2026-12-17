@@ -112,7 +112,7 @@ async def to_code(config):
                 add_idf_component(
                     name="HK-HomeKit-Lib",
                     repo="https://github.com/rednblkx/HK-HomeKit-Lib.git",
-                    ref="c6a5b958bf4312c53df2c9e6aebe846336998861"
+                    ref="f1b241c3755bd41ff00c2f80edf16f9c8f8c899d"
                 )
                 for conf in l.get("on_hk_success", []):
                     trigger = cg.new_Pvariable(conf[CONF_TRIGGER_ID])
